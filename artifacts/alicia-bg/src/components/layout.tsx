@@ -20,7 +20,7 @@ const navItems = [
   { href: "/", label: "Начало", icon: Home },
   { href: "/devices", label: "Устройства", icon: Cpu },
   { href: "/automations", label: "Автоматизации", icon: Zap },
-  { href: "/assistant", label: "Алисия", icon: MessageSquare },
+  { href: "/assistant", label: "Мони", icon: MessageSquare },
   { href: "/settings", label: "Настройки", icon: Settings },
 ];
 
@@ -65,7 +65,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                <img src={`${import.meta.env.BASE_URL}images/alicia-avatar.png`} alt="Alicia" className="w-full h-full object-cover opacity-80" />
             </div>
           </div>
-          <span className="font-display font-bold text-lg tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white to-white/70">АЛИСИЯ</span>
+          <span className="font-display font-bold text-lg tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white to-white/70">МОНИ</span>
         </div>
         <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 text-muted-foreground hover:text-white">
           {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}

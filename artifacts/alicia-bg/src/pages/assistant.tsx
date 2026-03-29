@@ -14,7 +14,7 @@ interface Message {
 export default function Assistant() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([
-    { id: "1", role: "assistant", text: "Здравейте! Аз съм Алисия. С какво мога да помогна днес? Можете да ми кажете да включа осветлението или да проверя температурата." }
+    { id: "1", role: "assistant", text: "Здравейте! Аз съм Мони. С какво мога да помогна днес? Можете да ми кажете да включа осветлението или да проверя температурата." }
   ]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 

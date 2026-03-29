@@ -13,7 +13,7 @@ router.get("/settings", async (req, res) => {
         .values({
           id: "default",
           networkMode: "auto",
-          assistantName: "Алисия",
+          assistantName: "Мони",
           language: "bg",
           voiceEnabled: true,
           darkMode: true,

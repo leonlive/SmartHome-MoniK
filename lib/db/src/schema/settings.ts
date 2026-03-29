@@ -9,7 +9,7 @@ export const settingsTable = pgTable("settings", {
   tuyaRegion: varchar("tuya_region", { length: 5 }).default("eu"),
   networkMode: varchar("network_mode", { length: 10 }).notNull().default("auto"),
   localNetworkSubnet: text("local_network_subnet").default("192.168.1.0/24"),
-  assistantName: text("assistant_name").default("Алисия"),
+  assistantName: text("assistant_name").default("Мони"),
   language: varchar("language", { length: 5 }).default("bg"),
   voiceEnabled: boolean("voice_enabled").default(true),
   darkMode: boolean("dark_mode").default(true),

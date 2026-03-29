@@ -172,7 +172,7 @@ export function parseVoiceCommand(text: string): ParsedCommand {
   if (lower.includes("здравей") || lower.includes("здрасти") || lower.includes("добър")) {
     return {
       understood: true,
-      response: "Здравейте! Аз съм Алисия, вашият умен домашен асистент. Как мога да помогна?",
+      response: "Здравейте! Аз съм Мони, вашият умен домашен асистент. Как мога да помогна?",
       action: "greet",
     };
   }
@@ -188,6 +188,6 @@ export function parseVoiceCommand(text: string): ParsedCommand {
 
   return {
     understood: false,
-    response: `Не разбрах командата "${text}". Моля, опитайте отново. Например: "включи светлините в хола" или "изключи всичко в спалнята".`,
+    response: `Не разбрах командата "${text}". Моля, опитайте отново. Например: "включи светлините в хола" или "изключи всичко в спалнята". Аз съм Мони и ще направя всичко възможно да помогна!`,
   };
 }

@@ -34,7 +34,7 @@ export default function Dashboard() {
       <div className="flex items-center justify-center h-full">
         <div className="flex flex-col items-center gap-4">
           <div className="w-16 h-16 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
-          <p className="text-primary font-medium animate-pulse">Алисия зарежда системата...</p>
+          <p className="text-primary font-medium animate-pulse">Мони зарежда системата...</p>
         </div>
       </div>
     );
@@ -106,7 +106,7 @@ export default function Dashboard() {
                   <Activity size={18} className="text-primary" />
                   Гласов Асистент
                 </h3>
-                <p className="text-sm text-muted-foreground">Алисия е готова за команди</p>
+                <p className="text-sm text-muted-foreground">Мони е готова за команди</p>
              </div>
              <Link href="/assistant">
                <Button size="sm" variant="secondary" className="w-full mt-4 bg-white/10 hover:bg-white/20 text-white border-none shadow-none z-10 relative">
