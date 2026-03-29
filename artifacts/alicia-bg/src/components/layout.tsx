@@ -57,7 +57,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
           className="w-full h-full object-cover"
         />
       </div>
-
       {/* Mobile Header */}
       <div className="md:hidden flex items-center justify-between p-4 border-b border-border bg-card/50 backdrop-blur-md z-50">
         <div className="flex items-center gap-3">
@@ -72,7 +71,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
-
       {/* Sidebar Navigation */}
       <nav className={cn(
         "fixed md:relative inset-y-0 left-0 z-40 w-64 glass-panel border-y-0 border-l-0 border-r flex flex-col transition-transform duration-300 ease-in-out md:translate-x-0",
@@ -85,7 +83,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div>
-            <h1 className="font-display font-bold text-xl tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white to-white/70">АЛИСИЯ</h1>
+            <h1 className="font-display font-bold text-xl tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white to-white/70">МОНИ</h1>
             <p className="text-[10px] uppercase tracking-widest text-primary font-semibold opacity-80">Умен дом</p>
           </div>
         </div>
@@ -126,7 +124,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </nav>
-
       {/* Main Content */}
       <main className="flex-1 relative z-10 overflow-y-auto h-[calc(100vh-65px)] md:h-screen">
         <div className="max-w-7xl mx-auto p-4 md:p-8 w-full">
@@ -140,7 +137,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </motion.div>
         </div>
       </main>
-
       {/* Mobile overlay */}
       {isMobileMenuOpen && (
         <div 
