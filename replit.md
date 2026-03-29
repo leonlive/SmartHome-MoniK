@@ -1,96 +1,130 @@
-# Workspace
+# Алисия — Умен Домашен Асистент
 
-## Overview
+## Общ преглед
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+Пълен прототип на умен домашен асистент **Алисия** на български език, съвместим с Tuya устройства. Работи в онлайн режим (Tuya Cloud API) и офлайн/локален режим (директна LAN комуникация без интернет).
 
-## Stack
+## Стек
 
-- **Monorepo tool**: pnpm workspaces
-- **Node.js version**: 24
+- **Monorepo**: pnpm workspaces
+- **Node.js**: 24
 - **Package manager**: pnpm
-- **TypeScript version**: 5.9
-- **API framework**: Express 5
+- **TypeScript**: 5.9
+- **Frontend**: React + Vite + TailwindCSS + shadcn/ui + framer-motion
+- **Backend**: Express 5 API сървър
 - **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **Validation**: Zod
+- **API codegen**: Orval (от OpenAPI спецификация)
+- **Tuya**: Локален протокол v3.3 (AES-128 криптиране) + Cloud API ready
 
-## Structure
+## Структура
 
 ```text
-artifacts-monorepo/
-├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
-├── lib/                    # Shared libraries
-│   ├── api-spec/           # OpenAPI spec + Orval codegen config
-│   ├── api-client-react/   # Generated React Query hooks
-│   ├── api-zod/            # Generated Zod schemas from OpenAPI
-│   └── db/                 # Drizzle ORM schema + DB connection
-├── scripts/                # Utility scripts (single workspace package)
-│   └── src/                # Individual .ts scripts, run via `pnpm --filter @workspace/scripts run <script>`
-├── pnpm-workspace.yaml     # pnpm workspace (artifacts/*, lib/*, lib/integrations/*, scripts)
-├── tsconfig.base.json      # Shared TS options (composite, bundler resolution, es2022)
-├── tsconfig.json           # Root TS project references
-└── package.json            # Root package with hoisted devDeps
+artifacts/
+├── alicia-bg/          # React frontend (Алисия UI)
+│   ├── src/pages/      # Dashboard, Devices, Automations, Assistant, Settings
+│   └── public/images/  # Алисия аватар и фон
+├── api-server/         # Express API сървър
+│   └── src/
+│       ├── routes/     # devices, automations, settings, voice, health
+│       └── lib/        # tuya-local.ts, voice-parser.ts
+├── mockup-sandbox/     # Canvas прототипиране
+lib/
+├── api-spec/           # OpenAPI 3.1 спецификация (openapi.yaml)
+├── api-client-react/   # React Query hooks (генерирани)
+├── api-zod/            # Zod схеми (генерирани)
+└── db/                 # Drizzle schema: devices, automations, settings
+scripts/
+└── src/seed-alicia.ts  # Demo данни
 ```
 
-## TypeScript & Composite Projects
+## Функционалност
 
-Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references. This means:
+### 1. Dashboard (Начало)
+- Статистики: брой устройства, автоматизации, мрежов статус
+- Бързи контроли за устройствата
+- Достъп до Алисия Асистент
 
-- **Always typecheck from the root** — run `pnpm run typecheck` (which runs `tsc --build --emitDeclarationOnly`). This builds the full dependency graph so that cross-package imports resolve correctly. Running `tsc` inside a single package will fail if its dependencies haven't been built yet.
-- **`emitDeclarationOnly`** — we only emit `.d.ts` files during typecheck; actual JS bundling is handled by esbuild/tsx/vite...etc, not `tsc`.
-- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in its `references` array. `tsc --build` uses this to determine build order and skip up-to-date packages.
+### 2. Устройства
+Поддържани типове Tuya устройства:
+- `switch` — ключове
+- `relay` — релета
+- `light` — крушки/лампи  
+- `rgb_light` — RGB светлини
+- `dimmer` — диммери
+- `socket` — контакти
+- `curtain` — завеси/щори
+- `thermostat` — термостати
+- `temperature_sensor` — сензор температура/влажност
+- `motion_sensor` — сензор движение
+- `door_sensor` — сензор врата
+- `smoke_detector` — пожарен детектор
+- `fan` — вентилатори
+- `ir_remote` — IR дистанционни
 
-## Root Scripts
+### 3. Автоматизации
+CRUD правила с:
+- Тригери: по час, при смяна на устройство, изгрев/залез
+- Условия: сравнение на стойности
+- Действия: команди към устройства с optional забавяне
 
-- `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
-- `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
+### 4. Алисия Асистент
+- Текстов чат интерфейс
+- Гласов вход (Web Speech API)
+- Парсване на команди на БЪЛГАРСКИ
+- Примери: "включи светлините в хола", "изключи всичко в спалнята"
 
-## Packages
+### 5. Настройки
+- Tuya Cloud API ключове (Client ID/Secret, регион)
+- Мрежов режим: Автоматичен / Строго Локален / Само Облак
+- Локална мрежа subnet
+- Конфигурация на асистента
 
-### `artifacts/api-server` (`@workspace/api-server`)
+## Tuya Local Protocol
 
-Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
+Директна локална комуникация:
+- TCP порт 6668
+- AES-128 ECB криптиране с MD5 ключ
+- Протокол v3.3
+- Без интернет — само локална мрежа
 
-- Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
-- Depends on: `@workspace/db`, `@workspace/api-zod`
-- `pnpm --filter @workspace/api-server run dev` — run the dev server
-- `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
-- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
+За всяко устройство се задават: `localIp`, `localKey`, `tuyaDeviceId`
 
-### `lib/db` (`@workspace/db`)
+## API Endpoints
 
-Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client instance and schema models.
+```
+GET  /api/devices              — Списък устройства
+POST /api/devices              — Добавяне
+GET  /api/devices/:id          — Детайли
+PUT  /api/devices/:id          — Обновяване
+DEL  /api/devices/:id          — Изтриване
+POST /api/devices/:id/command  — Изпращане на команда
+GET  /api/devices/:id/status   — Статус (с Tuya Local polling)
 
-- `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
-- `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
-- `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
-- Exports: `.` (pool, db, schema), `./schema` (schema only)
+GET  /api/automations          — Списък
+POST /api/automations          — Създаване
+PUT  /api/automations/:id      — Обновяване
+DEL  /api/automations/:id      — Изтриване
 
-Production migrations are handled by Replit when publishing. In development, we just use `pnpm --filter @workspace/db run push`, and we fallback to `pnpm --filter @workspace/db run push-force`.
+GET  /api/settings             — Настройки
+PUT  /api/settings             — Запазване
 
-### `lib/api-spec` (`@workspace/api-spec`)
+POST /api/voice-command        — Обработка на команда на БГ
+```
 
-Owns the OpenAPI 3.1 spec (`openapi.yaml`) and the Orval config (`orval.config.ts`). Running codegen produces output into two sibling packages:
+## Команди
 
-1. `lib/api-client-react/src/generated/` — React Query hooks + fetch client
-2. `lib/api-zod/src/generated/` — Zod schemas
+```bash
+# Dev сървъри
+pnpm --filter @workspace/alicia-bg run dev
+pnpm --filter @workspace/api-server run dev
 
-Run codegen: `pnpm --filter @workspace/api-spec run codegen`
+# Database
+pnpm --filter @workspace/db run push
 
-### `lib/api-zod` (`@workspace/api-zod`)
+# Codegen (след промяна на openapi.yaml)
+pnpm --filter @workspace/api-spec run codegen
 
-Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used by `api-server` for response validation.
-
-### `lib/api-client-react` (`@workspace/api-client-react`)
-
-Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
-
-### `scripts` (`@workspace/scripts`)
-
-Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+# Seed demo данни
+pnpm --filter @workspace/scripts run seed-alicia
+```

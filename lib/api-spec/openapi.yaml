@@ -1,29 +1,299 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Алисия - Умен Домашен Асистент API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+    description: Системна проверка
+  - name: devices
+    description: Управление на устройства
+  - name: automations
+    description: Автоматизации и правила
+  - name: settings
+    description: Настройки на системата
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
-      summary: Health check
-      description: Returns server health status
+      summary: Проверка на системата
       responses:
         "200":
-          description: Healthy
+          description: Системата работи
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /devices:
+    get:
+      operationId: listDevices
+      tags: [devices]
+      summary: Списък на всички устройства
+      responses:
+        "200":
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Device"
+    post:
+      operationId: addDevice
+      tags: [devices]
+      summary: Добавяне на ново устройство
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceInput"
+      responses:
+        "201":
+          description: Устройството е добавено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+
+  /devices/{id}:
+    get:
+      operationId: getDevice
+      tags: [devices]
+      summary: Информация за устройство
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+        "404":
+          description: Устройството не е намерено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    put:
+      operationId: updateDevice
+      tags: [devices]
+      summary: Обновяване на устройство
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceInput"
+      responses:
+        "200":
+          description: Успешно обновено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+    delete:
+      operationId: deleteDevice
+      tags: [devices]
+      summary: Изтриване на устройство
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Устройството е изтрито
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /devices/{id}/command:
+    post:
+      operationId: sendDeviceCommand
+      tags: [devices]
+      summary: Изпращане на команда към устройство
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceCommand"
+      responses:
+        "200":
+          description: Командата е изпратена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /devices/{id}/status:
+    get:
+      operationId: getDeviceStatus
+      tags: [devices]
+      summary: Статус на устройство
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceStatus"
+
+  /automations:
+    get:
+      operationId: listAutomations
+      tags: [automations]
+      summary: Списък на автоматизации
+      responses:
+        "200":
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Automation"
+    post:
+      operationId: createAutomation
+      tags: [automations]
+      summary: Създаване на автоматизация
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutomationInput"
+      responses:
+        "201":
+          description: Автоматизацията е създадена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Automation"
+
+  /automations/{id}:
+    put:
+      operationId: updateAutomation
+      tags: [automations]
+      summary: Обновяване на автоматизация
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutomationInput"
+      responses:
+        "200":
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Automation"
+    delete:
+      operationId: deleteAutomation
+      tags: [automations]
+      summary: Изтриване на автоматизация
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Успешно изтрито
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Извличане на настройките
+      responses:
+        "200":
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    put:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Обновяване на настройките
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsInput"
+      responses:
+        "200":
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+  /voice-command:
+    post:
+      operationId: processVoiceCommand
+      tags: [devices]
+      summary: Обработка на гласова команда на български
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoiceCommandInput"
+      responses:
+        "200":
+          description: Командата е обработена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceCommandResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +301,342 @@ components:
       properties:
         status:
           type: string
+        mode:
+          type: string
+          enum: [online, offline, local]
+        message:
+          type: string
       required:
         - status
 
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    DeviceType:
+      type: string
+      enum:
+        - switch
+        - relay
+        - light
+        - rgb_light
+        - dimmer
+        - socket
+        - curtain
+        - thermostat
+        - temperature_sensor
+        - humidity_sensor
+        - motion_sensor
+        - door_sensor
+        - smoke_detector
+        - camera
+        - fan
+        - ir_remote
+
+    DeviceStatus:
+      type: object
+      properties:
+        id:
+          type: string
+        online:
+          type: boolean
+        properties:
+          type: object
+          additionalProperties: true
+        lastSeen:
+          type: string
+          format: date-time
+      required:
+        - id
+        - online
+        - properties
+
+    Device:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        nameBg:
+          type: string
+        type:
+          $ref: "#/components/schemas/DeviceType"
+        room:
+          type: string
+        localIp:
+          type: string
+        localKey:
+          type: string
+        tuyaDeviceId:
+          type: string
+        protocolVersion:
+          type: string
+          enum: ["3.1", "3.3", "3.4"]
+        isOnline:
+          type: boolean
+        mode:
+          type: string
+          enum: [local, cloud, auto]
+        state:
+          type: object
+          additionalProperties: true
+        icon:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - type
+        - room
+        - mode
+        - isOnline
+
+    DeviceInput:
+      type: object
+      properties:
+        name:
+          type: string
+        nameBg:
+          type: string
+        type:
+          $ref: "#/components/schemas/DeviceType"
+        room:
+          type: string
+        localIp:
+          type: string
+        localKey:
+          type: string
+        tuyaDeviceId:
+          type: string
+        protocolVersion:
+          type: string
+          enum: ["3.1", "3.3", "3.4"]
+        mode:
+          type: string
+          enum: [local, cloud, auto]
+        icon:
+          type: string
+      required:
+        - name
+        - type
+        - room
+        - mode
+
+    DeviceCommand:
+      type: object
+      properties:
+        command:
+          type: string
+          enum: [turn_on, turn_off, toggle, set_brightness, set_color, set_temperature, set_mode, open, close, stop, set_value]
+        value:
+          type: object
+          additionalProperties: true
+      required:
+        - command
+
+    Automation:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        nameBg:
+          type: string
+        enabled:
+          type: boolean
+        trigger:
+          $ref: "#/components/schemas/AutomationTrigger"
+        conditions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AutomationCondition"
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AutomationAction"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - enabled
+        - trigger
+        - actions
+
+    AutomationTrigger:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [time, device_state, sunrise, sunset, manual]
+        value:
+          type: object
+          additionalProperties: true
+      required:
+        - type
+
+    AutomationCondition:
+      type: object
+      properties:
+        deviceId:
+          type: string
+        property:
+          type: string
+        operator:
+          type: string
+          enum: [equals, not_equals, greater_than, less_than]
+        value:
+          type: object
+          additionalProperties: true
+      required:
+        - deviceId
+        - property
+        - operator
+        - value
+
+    AutomationAction:
+      type: object
+      properties:
+        deviceId:
+          type: string
+        command:
+          type: string
+        value:
+          type: object
+          additionalProperties: true
+        delay:
+          type: integer
+      required:
+        - deviceId
+        - command
+
+    AutomationInput:
+      type: object
+      properties:
+        name:
+          type: string
+        nameBg:
+          type: string
+        enabled:
+          type: boolean
+        trigger:
+          $ref: "#/components/schemas/AutomationTrigger"
+        conditions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AutomationCondition"
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AutomationAction"
+      required:
+        - name
+        - enabled
+        - trigger
+        - actions
+
+    Settings:
+      type: object
+      properties:
+        tuyaClientId:
+          type: string
+        tuyaClientSecret:
+          type: string
+        tuyaRegion:
+          type: string
+          enum: [eu, us, cn, in]
+        networkMode:
+          type: string
+          enum: [online, offline, auto]
+        localNetworkSubnet:
+          type: string
+        assistantName:
+          type: string
+        language:
+          type: string
+        voiceEnabled:
+          type: boolean
+        darkMode:
+          type: boolean
+      required:
+        - networkMode
+        - assistantName
+        - language
+
+    SettingsInput:
+      type: object
+      properties:
+        tuyaClientId:
+          type: string
+        tuyaClientSecret:
+          type: string
+        tuyaRegion:
+          type: string
+          enum: [eu, us, cn, in]
+        networkMode:
+          type: string
+          enum: [online, offline, auto]
+        localNetworkSubnet:
+          type: string
+        assistantName:
+          type: string
+        language:
+          type: string
+        voiceEnabled:
+          type: boolean
+        darkMode:
+          type: boolean
+
+    VoiceCommandInput:
+      type: object
+      properties:
+        text:
+          type: string
+        language:
+          type: string
+          default: "bg"
+      required:
+        - text
+
+    VoiceCommandResponse:
+      type: object
+      properties:
+        understood:
+          type: boolean
+        response:
+          type: string
+        action:
+          type: string
+        deviceId:
+          type: string
+        command:
+          $ref: "#/components/schemas/DeviceCommand"
+      required:
+        - understood
+        - response

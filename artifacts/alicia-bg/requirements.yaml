@@ -1,0 +1,20 @@
+packages:
+  "framer-motion": "For premium, smooth page transitions and component micro-interactions"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility function to efficiently merge Tailwind CSS classes"
+  "date-fns": "For formatting timestamps and dates in the UI"
+  "react-hook-form": "For robust form state management in settings and device creation"
+  "@hookform/resolvers": "Zod integration for form validation"
+
+images:
+  - path: "artifacts/alicia-bg/public/images/alicia-avatar.png"
+    description: "A sleek, modern abstract 3D glowing orb in deep cyan and blue, representing an AI assistant named Alicia. Dark background, highly detailed, tech-forward, holographic feel."
+    aspect_ratio: "1:1"
+  - path: "artifacts/alicia-bg/public/images/hero-bg.png"
+    description: "Dark moody background with abstract subtle glowing digital grid lines and soft cyan light leaks. Perfect for a smart home dashboard background."
+    aspect_ratio: "16:9"
+
+notes:
+  - Using generated hooks directly from @workspace/api-client-react as instructed.
+  - UI is strictly in Bulgarian.
+  - Theme is forced to a custom dark mode tailored for a premium smart home experience.
