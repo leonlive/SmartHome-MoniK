@@ -62,7 +62,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-primary to-secondary p-[1px]">
             <div className="w-full h-full bg-background rounded-full flex items-center justify-center overflow-hidden">
-               <img src={`${import.meta.env.BASE_URL}images/alicia-avatar.png`} alt="Alicia" className="w-full h-full object-cover opacity-80" />
+               <img src={`${import.meta.env.BASE_URL}images/alicia-avatar.png`} alt="Мони" className="w-full h-full object-cover opacity-80" />
             </div>
           </div>
           <span className="font-display font-bold text-lg tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white to-white/70">МОНИ</span>
@@ -79,7 +79,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="p-6 hidden md:flex items-center gap-4">
           <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-secondary p-[1px] shadow-lg shadow-primary/20">
             <div className="w-full h-full bg-background rounded-full flex items-center justify-center overflow-hidden">
-               <img src={`${import.meta.env.BASE_URL}images/alicia-avatar.png`} alt="Alicia" className="w-full h-full object-cover" />
+               <img src={`${import.meta.env.BASE_URL}images/alicia-avatar.png`} alt="Мони" className="w-full h-full object-cover" />
             </div>
           </div>
           <div>

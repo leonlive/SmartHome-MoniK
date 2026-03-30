@@ -86,7 +86,7 @@ export default function Settings() {
     <div className="space-y-8 max-w-4xl mx-auto pb-20">
       <header>
         <h1 className="text-3xl font-bold font-display">Настройки на системата</h1>
-        <p className="text-muted-foreground">Конфигурирайте локалния и облачния достъп на Алисия.</p>
+        <p className="text-muted-foreground">Конфигурирайте локалния и облачния достъп на Мони.</p>
       </header>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
@@ -115,7 +115,7 @@ export default function Settings() {
                   )}
                 />
               </div>
-              <p className="text-xs text-muted-foreground">Позволява на Алисия да говори на глас.</p>
+              <p className="text-xs text-muted-foreground">Позволява на Мони да говори на глас.</p>
             </div>
           </div>
         </Card>
