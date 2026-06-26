@@ -34,6 +34,7 @@ router.post("/devices", async (req, res) => {
         protocolVersion: body.protocolVersion || "3.3",
         isOnline: false,
         mode: body.mode || "auto",
+        source: body.source || "manual",
         state: {},
         icon: body.icon || null,
       })
@@ -54,10 +55,10 @@ router.get("/devices/:id", async (req, res) => {
     if (!device) {
       return res.status(404).json({ error: "not_found", message: "Устройството не е намерено" });
     }
-    res.json(device);
+    return res.json(device);
   } catch (err) {
     req.log.error({ err }, "Грешка при извличане на устройство");
-    res.status(500).json({ error: "server_error", message: "Грешка при извличане на устройството" });
+    return res.status(500).json({ error: "server_error", message: "Грешка при извличане на устройството" });
   }
 });
 
@@ -76,6 +77,7 @@ router.put("/devices/:id", async (req, res) => {
         tuyaDeviceId: body.tuyaDeviceId,
         protocolVersion: body.protocolVersion,
         mode: body.mode,
+        source: body.source,
         icon: body.icon,
         updatedAt: new Date(),
       })
@@ -84,10 +86,10 @@ router.put("/devices/:id", async (req, res) => {
     if (!device) {
       return res.status(404).json({ error: "not_found", message: "Устройството не е намерено" });
     }
-    res.json(device);
+    return res.json(device);
   } catch (err) {
     req.log.error({ err }, "Грешка при обновяване на устройство");
-    res.status(500).json({ error: "server_error", message: "Грешка при обновяване на устройството" });
+    return res.status(500).json({ error: "server_error", message: "Грешка при обновяване на устройството" });
   }
 });
 
@@ -149,10 +151,10 @@ router.post("/devices/:id/command", async (req, res) => {
       .set({ state: newState, updatedAt: new Date() })
       .where(eq(devicesTable.id, req.params.id));
 
-    res.json(result);
+    return res.json(result);
   } catch (err) {
     req.log.error({ err }, "Грешка при изпращане на команда");
-    res.status(500).json({ error: "server_error", message: "Грешка при изпращане на командата" });
+    return res.status(500).json({ error: "server_error", message: "Грешка при изпращане на командата" });
   }
 });
 
@@ -189,7 +191,7 @@ router.get("/devices/:id/status", async (req, res) => {
       }
     }
 
-    res.json({
+    return res.json({
       id: device.id,
       online: device.isOnline || false,
       properties: device.state || {},
@@ -197,7 +199,7 @@ router.get("/devices/:id/status", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Грешка при проверка на статус");
-    res.status(500).json({ error: "server_error", message: "Грешка при проверка на статуса" });
+    return res.status(500).json({ error: "server_error", message: "Грешка при проверка на статуса" });
   }
 });
 

@@ -8,10 +8,10 @@ const router: IRouter = Router();
 router.get("/automations", async (req, res) => {
   try {
     const automations = await db.select().from(automationsTable);
-    res.json(automations);
+    return res.json(automations);
   } catch (err) {
     req.log.error({ err }, "Грешка при извличане на автоматизации");
-    res.status(500).json({ error: "server_error", message: "Грешка при извличане на автоматизациите" });
+    return res.status(500).json({ error: "server_error", message: "Грешка при извличане на автоматизациите" });
   }
 });
 
@@ -31,10 +31,10 @@ router.post("/automations", async (req, res) => {
         actions: body.actions,
       })
       .returning();
-    res.status(201).json(automation);
+    return res.status(201).json(automation);
   } catch (err) {
     req.log.error({ err }, "Грешка при създаване на автоматизация");
-    res.status(500).json({ error: "server_error", message: "Грешка при създаване на автоматизацията" });
+    return res.status(500).json({ error: "server_error", message: "Грешка при създаване на автоматизацията" });
   }
 });
 
@@ -57,20 +57,20 @@ router.put("/automations/:id", async (req, res) => {
     if (!automation) {
       return res.status(404).json({ error: "not_found", message: "Автоматизацията не е намерена" });
     }
-    res.json(automation);
+    return res.json(automation);
   } catch (err) {
     req.log.error({ err }, "Грешка при обновяване на автоматизация");
-    res.status(500).json({ error: "server_error", message: "Грешка при обновяване на автоматизацията" });
+    return res.status(500).json({ error: "server_error", message: "Грешка при обновяване на автоматизацията" });
   }
 });
 
 router.delete("/automations/:id", async (req, res) => {
   try {
     await db.delete(automationsTable).where(eq(automationsTable.id, req.params.id));
-    res.json({ success: true, message: "Автоматизацията е изтрита успешно" });
+    return res.json({ success: true, message: "Автоматизацията е изтрита успешно" });
   } catch (err) {
     req.log.error({ err }, "Грешка при изтриване на автоматизация");
-    res.status(500).json({ error: "server_error", message: "Грешка при изтриване на автоматизацията" });
+    return res.status(500).json({ error: "server_error", message: "Грешка при изтриване на автоматизацията" });
   }
 });
 

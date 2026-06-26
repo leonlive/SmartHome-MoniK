@@ -36,7 +36,7 @@ router.post("/devices/discover", async (req, res) => {
       };
     });
 
-    res.json({
+    return res.json({
       found: results.length,
       devices: results,
       message:
@@ -46,7 +46,7 @@ router.post("/devices/discover", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Грешка при сканиране");
-    res.status(500).json({
+    return res.status(500).json({
       error: "discovery_error",
       message: "Грешка при сканиране на мрежата. Проверете мрежовите права.",
     });
@@ -89,6 +89,7 @@ router.post("/devices/import", async (req, res) => {
           protocolVersion: (dev.version || "3.3") as "3.1" | "3.3" | "3.4",
           isOnline: true,
           mode: "local",
+          source: "tuya_local_discovery",
           state: {},
           icon: null,
         })
@@ -96,7 +97,7 @@ router.post("/devices/import", async (req, res) => {
       imported.push(inserted);
     }
 
-    res.json({
+    return res.json({
       success: true,
       imported: imported.length,
       devices: imported,
@@ -104,7 +105,7 @@ router.post("/devices/import", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Грешка при импортиране");
-    res.status(500).json({ error: "server_error", message: "Грешка при импортиране на устройствата" });
+    return res.status(500).json({ error: "server_error", message: "Грешка при импортиране на устройствата" });
   }
 });
 

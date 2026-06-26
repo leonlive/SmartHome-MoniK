@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tuya Device Search Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    h1 { margin-bottom: 8px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, button { padding: 10px; font-size: 14px; }
+    button { cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #f5f5f5; }
+    pre { background: #111; color: #f8f8f2; padding: 12px; border-radius: 8px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>Тест: Добавяне на устройства чрез търсене</h1>
+  <p>1) Натисни „Търси устройства“ → 2) Избери кои да импортираш → 3) „Импортирай избраните“.</p>
+
+  <div class="row">
+    <label>Timeout (ms):
+      <input id="timeout" type="number" value="5000" min="1000" max="15000" />
+    </label>
+    <button id="scanBtn">Търси устройства</button>
+    <button id="importBtn">Импортирай избраните</button>
+  </div>
+
+  <div id="status"></div>
+  <table id="resultsTable" hidden>
+    <thead>
+      <tr>
+        <th>Избери</th>
+        <th>IP</th>
+        <th>Tuya ID (gwId)</th>
+        <th>Version</th>
+        <th>Type</th>
+        <th>Already Added</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h3>Отговор</h3>
+  <pre id="responseBox">Очаква действие...</pre>
+
+  <script>
+    const scanBtn = document.getElementById("scanBtn");
+    const importBtn = document.getElementById("importBtn");
+    const timeoutInput = document.getElementById("timeout");
+    const statusBox = document.getElementById("status");
+    const responseBox = document.getElementById("responseBox");
+    const table = document.getElementById("resultsTable");
+    const tbody = table.querySelector("tbody");
+
+    let discovered = [];
+
+    function showResponse(data) {
+      responseBox.textContent = JSON.stringify(data, null, 2);
+    }
+
+    function renderResults(devices) {
+      tbody.innerHTML = "";
+      devices.forEach((d, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="checkbox" data-index="${i}" ${d.alreadyAdded ? "disabled" : "checked"} /></td>
+          <td>${d.ip ?? ""}</td>
+          <td>${d.gwId ?? ""}</td>
+          <td>${d.version ?? ""}</td>
+          <td>${d.suggestedType ?? "switch"}</td>
+          <td>${d.alreadyAdded ? "Да" : "Не"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      table.hidden = devices.length === 0;
+    }
+
+    scanBtn.addEventListener("click", async () => {
+      statusBox.textContent = "Сканиране...";
+      try {
+        const res = await fetch("/api/devices/discover", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ timeout: Number(timeoutInput.value) || 5000 })
+        });
+        const data = await res.json();
+        discovered = data.devices || [];
+        renderResults(discovered);
+        statusBox.textContent = data.message || `Намерени: ${discovered.length}`;
+        showResponse(data);
+      } catch (e) {
+        statusBox.textContent = "Грешка при сканиране.";
+        showResponse({ error: String(e) });
+      }
+    });
+
+    importBtn.addEventListener("click", async () => {
+      const selected = [];
+      tbody.querySelectorAll("input[type='checkbox']:checked").forEach((el) => {
+        const idx = Number(el.getAttribute("data-index"));
+        const dev = discovered[idx];
+        if (!dev) return;
+        selected.push({
+          ip: dev.ip,
+          gwId: dev.gwId,
+          version: dev.version || "3.3",
+          suggestedType: dev.suggestedType || "switch",
+        });
+      });
+
+      if (!selected.length) {
+        statusBox.textContent = "Няма избрани устройства за импорт.";
+        return;
+      }
+
+      statusBox.textContent = `Импортиране на ${selected.length} устройства...`;
+      try {
+        const res = await fetch("/api/devices/import", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ devices: selected })
+        });
+        const data = await res.json();
+        statusBox.textContent = data.message || "Готово.";
+        showResponse(data);
+      } catch (e) {
+        statusBox.textContent = "Грешка при импорт.";
+        showResponse({ error: String(e) });
+      }
+    });
+  </script>
+</body>
+</html>
