@@ -118,7 +118,7 @@ export async function getTuyaLocalStatus(
     });
 
     let responseData = Buffer.alloc(0);
-    socket.on("data", (chunk) => {
+    socket.on("data", (chunk: Buffer) => {
       responseData = Buffer.concat([responseData, chunk]);
       clearTimeout(timer);
       socket.destroy();

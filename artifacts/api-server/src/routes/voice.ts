@@ -174,7 +174,7 @@ router.post("/voice-command", async (req, res) => {
 
   } catch (err) {
     req.log.error({ err }, "Грешка при обработка на гласова команда");
-    res.status(500).json({ error: "server_error", message: "Вътрешна грешка." });
+    return res.status(500).json({ error: "server_error", message: "Вътрешна грешка." });
   }
 });
 

@@ -95,6 +95,7 @@ export const devicesTable = pgTable("devices", {
   // Connectivity & state
   isOnline: boolean("is_online").default(false),
   mode: varchar("mode", { length: 10 }).notNull().default("auto"),
+  source: varchar("source", { length: 30 }).default("manual"),
   state: jsonb("state").default({}),
   icon: text("icon"),
   createdAt: timestamp("created_at").defaultNow(),
